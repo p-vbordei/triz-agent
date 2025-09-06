@@ -83,12 +83,8 @@ export class KnowledgeIngestionService {
 
       console.log(`📄 Extracted ${chunks.length} chunks from documents`);
 
-      // Generate embeddings
-      if (useLocalModel) {
-        await this.generateLocalEmbeddings(chunks);
-      } else {
-        await this.generateOpenAIEmbeddings(chunks);
-      }
+      // Generate embeddings (always use local Ollama)
+      await this.generateLocalEmbeddings(chunks);
 
       // Store in vector database
       await this.storeChunks(chunks, collection);
@@ -308,16 +304,16 @@ export class KnowledgeIngestionService {
   }
 
   /**
-   * Generate embeddings using OpenAI
+   * Generate embeddings using Ollama (fallback method)
    */
-  private async generateOpenAIEmbeddings(chunks: DocumentChunk[]): Promise<void> {
-    console.log('🤖 Generating embeddings with OpenAI...');
+  private async generateOllamaEmbeddings(chunks: DocumentChunk[]): Promise<void> {
+    console.log('🤖 Generating embeddings with Ollama...');
     
     for (const chunk of chunks) {
       try {
         chunk.embedding = await this.vectorService.generateEmbedding(chunk.content);
       } catch (error) {
-        console.error('Error generating OpenAI embedding:', error);
+        console.error('Error generating Ollama embedding:', error);
         chunk.embedding = this.generatePseudoEmbedding(chunk.content);
       }
     }

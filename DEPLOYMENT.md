@@ -34,7 +34,7 @@
 - [x] Cross-industry patterns
 
 #### 5. **Vector Search** ✅
-- [x] OpenAI embeddings integration
+- [x] Ollama local embeddings (no cloud dependency)
 - [x] Cosine similarity search
 - [x] Local embeddings with Ollama
 - [x] Document processing pipeline
@@ -58,8 +58,9 @@
 - [ ] Node.js 20+
 - [ ] PostgreSQL 14+ with pgvector
 - [ ] API Keys:
-  - [ ] Gemini API Key
-  - [ ] OpenAI API Key
+  - [ ] Gemini API Key (for TRIZ agents)
+- [ ] Local Embeddings:
+  - [ ] Ollama installed and running
 - [ ] (Optional) Ollama for local embeddings
 
 ### Step 1: Database Setup
@@ -87,7 +88,8 @@ cp .env.example .env
 
 # Edit .env and add:
 GEMINI_API_KEY="your_gemini_key"
-OPENAI_API_KEY="your_openai_key"
+OLLAMA_URL="http://localhost:11434"
+EMBEDDING_MODEL="nomic-embed-text"
 DATABASE_URL="postgresql://user:pass@localhost:5432/triz_agent"
 ```
 
@@ -139,7 +141,7 @@ railway init
 2. **Configure Environment Variables**
 ```bash
 railway variables set GEMINI_API_KEY="your_key"
-railway variables set OPENAI_API_KEY="your_key"
+railway variables set OLLAMA_URL="http://localhost:11434"
 railway variables set NODE_ENV="production"
 ```
 
