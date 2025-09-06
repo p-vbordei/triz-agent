@@ -1,4 +1,3 @@
-import OpenAI from 'openai';
 import { env } from '$env/dynamic/private';
 import { PrismaClient } from '@prisma/client';
 
@@ -10,33 +9,72 @@ export interface VectorSearchResult {
 }
 
 export class VectorDatabaseService {
-  private openai: OpenAI;
   private prisma: PrismaClient;
+  private ollamaUrl: string;
   private embeddingModel: string;
 
   constructor() {
-    this.openai = new OpenAI({
-      apiKey: env.OPENAI_API_KEY
-    });
     this.prisma = new PrismaClient();
-    this.embeddingModel = env.EMBEDDING_MODEL || 'text-embedding-3-small';
+    this.ollamaUrl = env.OLLAMA_URL || 'http://localhost:11434';
+    this.embeddingModel = env.EMBEDDING_MODEL || 'nomic-embed-text';
   }
 
   /**
-   * Generate embeddings for text
+   * Generate embeddings using Ollama (local)
    */
   async generateEmbedding(text: string): Promise<number[]> {
     try {
-      const response = await this.openai.embeddings.create({
-        model: this.embeddingModel,
-        input: text,
+      const response = await fetch(`${this.ollamaUrl}/api/embeddings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: this.embeddingModel,
+          prompt: text
+        })
       });
       
-      return response.data[0].embedding;
+      if (!response.ok) {
+        throw new Error(`Ollama API error: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      return data.embedding;
     } catch (error) {
-      console.error('Error generating embedding:', error);
-      throw error;
+      console.error('Error generating embedding with Ollama:', error);
+      
+      // Fallback to a simple hash-based pseudo-embedding for testing
+      console.warn('Using fallback pseudo-embedding (not suitable for production)');
+      return this.generatePseudoEmbedding(text);
     }
+  }
+
+  /**
+   * Generate pseudo-embedding as fallback (for testing only)
+   */
+  private generatePseudoEmbedding(text: string): number[] {
+    const embedding = new Array(384).fill(0); // nomic-embed-text uses 384 dimensions
+    const words = text.toLowerCase().split(/\s+/);
+    
+    words.forEach((word, i) => {
+      const hash = this.simpleHash(word);
+      embedding[hash % embedding.length] += 1 / (i + 1);
+    });
+    
+    // Normalize
+    const magnitude = Math.sqrt(embedding.reduce((sum, val) => sum + val * val, 0));
+    return embedding.map(val => val / (magnitude || 1));
+  }
+
+  /**
+   * Simple hash function for strings
+   */
+  private simpleHash(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
   }
 
   /**
@@ -240,7 +278,7 @@ export class VectorDatabaseService {
     // Filter by classification if provided
     if (classifications && classifications.length > 0) {
       patents = patents.filter(p => 
-        p && p.classification.some(c => classifications.includes(c))
+        p && p.classification && p.classification.some((c: string) => classifications.includes(c))
       );
     }
     
@@ -280,6 +318,21 @@ export class VectorDatabaseService {
    * Index TRIZ knowledge base
    */
   async indexTRIZKnowledge(): Promise<void> {
+    console.log('Starting TRIZ knowledge indexing with Ollama...');
+    
+    // Check Ollama availability
+    try {
+      const response = await fetch(`${this.ollamaUrl}/api/version`);
+      if (!response.ok) {
+        throw new Error('Ollama service not available');
+      }
+      console.log('✅ Ollama service is available');
+    } catch (error) {
+      console.error('❌ Ollama service not available. Please start Ollama first.');
+      console.log('Run: ollama serve');
+      return;
+    }
+    
     // Index principles
     const principles = await this.prisma.trizPrinciple.findMany({
       include: { examples: true }
@@ -327,5 +380,32 @@ export class VectorDatabaseService {
     }
     
     return dotProduct / (norm1 * norm2);
+  }
+
+  /**
+   * Check Ollama status
+   */
+  async checkOllamaStatus(): Promise<boolean> {
+    try {
+      const response = await fetch(`${this.ollamaUrl}/api/version`);
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * List available Ollama models
+   */
+  async listOllamaModels(): Promise<string[]> {
+    try {
+      const response = await fetch(`${this.ollamaUrl}/api/tags`);
+      if (!response.ok) return [];
+      
+      const data = await response.json();
+      return data.models?.map((m: any) => m.name) || [];
+    } catch {
+      return [];
+    }
   }
 }

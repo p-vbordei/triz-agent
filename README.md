@@ -12,10 +12,10 @@ cd triz-agent-project
 # 2. Run automated setup
 ./setup.sh
 
-# 3. Add API keys to .env
+# 3. Add Gemini API key to .env
 # Edit .env and add:
 # - GEMINI_API_KEY=your_key
-# - OPENAI_API_KEY=your_key
+# Note: Embeddings use local Ollama (no OpenAI needed)
 
 # 4. Start the application
 ./start.sh
@@ -39,7 +39,7 @@ cd triz-agent-project
 - **Pattern**: Controller-Service-Repository (CSR)
 - **Database**: PostgreSQL with Prisma ORM
 - **AI Integration**: Google Gemini API
-- **Embeddings**: OpenAI text-embedding-3-small
+- **Embeddings**: Ollama with nomic-embed-text (local, no cloud dependency)
 - **Vector Search**: Cosine similarity with pgvector
 
 ### Frontend
@@ -53,7 +53,8 @@ cd triz-agent-project
 ### Prerequisites
 - Node.js 20+
 - PostgreSQL 14+ with pgvector extension
-- API Keys: Gemini API, OpenAI API
+- API Key: Gemini API only
+- Local Embeddings: Ollama (no OpenAI needed)
 
 ### Setup Steps
 
