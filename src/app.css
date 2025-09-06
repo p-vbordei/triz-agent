@@ -1,0 +1,39 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@layer base {
+  body {
+    @apply bg-dark-petrol text-soft-blue font-primary;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-cyan font-semibold;
+  }
+  
+  a {
+    @apply text-cyan hover:text-soft-blue transition-colors;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-cyan text-dark-petrol font-semibold px-4 py-2 rounded-lg hover:bg-soft-blue transition-all transform hover:-translate-y-0.5;
+  }
+  
+  .card-dark {
+    @apply bg-gradient-to-br from-dark-petrol to-teal-dark border border-soft-blue/20 backdrop-blur-sm rounded-lg p-6;
+  }
+  
+  .input {
+    @apply bg-teal-dark/50 border border-soft-blue/30 rounded-lg px-4 py-2 text-soft-blue placeholder-soft-blue/50 focus:outline-none focus:border-cyan;
+  }
+  
+  .select {
+    @apply bg-teal-dark/50 border border-soft-blue/30 rounded-lg px-4 py-2 text-soft-blue focus:outline-none focus:border-cyan;
+  }
+  
+  .textarea {
+    @apply bg-teal-dark/50 border border-soft-blue/30 rounded-lg px-4 py-2 text-soft-blue placeholder-soft-blue/50 focus:outline-none focus:border-cyan resize-none;
+  }
+}
