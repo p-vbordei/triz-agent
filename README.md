@@ -2,6 +2,27 @@
 
 An AI-powered TRIZ (Theory of Inventive Problem Solving) agent that leverages Gemini's capabilities to guide users through systematic innovation processes.
 
+## 🎯 Quick Start
+
+```bash
+# 1. Clone and setup
+git clone [repository]
+cd triz-agent-project
+
+# 2. Run automated setup
+./setup.sh
+
+# 3. Add API keys to .env
+# Edit .env and add:
+# - GEMINI_API_KEY=your_key
+# - OPENAI_API_KEY=your_key
+
+# 4. Start the application
+./start.sh
+
+# Access at http://localhost:5173
+```
+
 ## 🚀 Features
 
 - **AI-Powered Problem Analysis**: Natural language understanding of technical problems
