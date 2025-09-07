@@ -201,7 +201,7 @@ test('Environment variables template', () => {
   const requiredVars = [
     'DATABASE_URL',
     'GEMINI_API_KEY',
-    'OPENAI_API_KEY',
+    'OLLAMA_URL',
     'AGENT_MODEL',
     'EMBEDDING_MODEL'
   ];

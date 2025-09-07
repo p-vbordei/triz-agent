@@ -123,13 +123,39 @@ export class VectorDatabaseService {
     
     // Calculate cosine similarity
     const results = documents.map(doc => {
-      const docEmbedding = JSON.parse(doc.embedding as string) as number[];
+      // Handle both string and direct array formats
+      let docEmbedding: number[];
+      if (typeof doc.embedding === 'string') {
+        try {
+          docEmbedding = JSON.parse(doc.embedding);
+        } catch {
+          // If parsing fails, assume it's already an array
+          docEmbedding = doc.embedding as any;
+        }
+      } else {
+        docEmbedding = doc.embedding as any;
+      }
+      
       const similarity = this.cosineSimilarity(queryEmbedding, docEmbedding);
+      
+      // Handle metadata parsing similarly
+      let metadata = {};
+      if (doc.metadata) {
+        if (typeof doc.metadata === 'string') {
+          try {
+            metadata = JSON.parse(doc.metadata);
+          } catch {
+            metadata = doc.metadata;
+          }
+        } else {
+          metadata = doc.metadata;
+        }
+      }
       
       return {
         id: doc.documentId,
         score: similarity,
-        metadata: JSON.parse(doc.metadata as string)
+        metadata
       };
     });
     

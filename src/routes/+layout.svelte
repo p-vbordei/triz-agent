@@ -44,6 +44,18 @@
               >
                 Knowledge Base
               </a>
+              <a 
+                href="/search" 
+                class="px-3 py-2 rounded-md text-sm font-medium {$page.url.pathname.startsWith('/search') ? 'bg-dark-petrol text-cyan' : 'text-soft-blue hover:text-cyan'}"
+              >
+                Search
+              </a>
+              <a 
+                href="/chat" 
+                class="px-3 py-2 rounded-md text-sm font-medium {$page.url.pathname.startsWith('/chat') ? 'bg-dark-petrol text-cyan' : 'text-soft-blue hover:text-cyan'}"
+              >
+                Chat
+              </a>
             </div>
           </div>
         </div>
