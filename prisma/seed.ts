@@ -48,49 +48,49 @@ const trizPrinciples = [
 
 // TRIZ 39 Engineering Parameters
 const engineeringParameters = [
-  { id: 1, name: 'Weight of moving object', description: 'The mass of the object in motion' },
-  { id: 2, name: 'Weight of stationary object', description: 'The mass of the object at rest' },
-  { id: 3, name: 'Length of moving object', description: 'Linear dimension of moving object' },
-  { id: 4, name: 'Length of stationary object', description: 'Linear dimension of stationary object' },
-  { id: 5, name: 'Area of moving object', description: 'Surface area of moving object' },
-  { id: 6, name: 'Area of stationary object', description: 'Surface area of stationary object' },
-  { id: 7, name: 'Volume of moving object', description: 'Cubic measure of moving object' },
-  { id: 8, name: 'Volume of stationary object', description: 'Cubic measure of stationary object' },
-  { id: 9, name: 'Speed', description: 'Velocity of an object' },
-  { id: 10, name: 'Force', description: 'Interaction that changes motion' },
-  { id: 11, name: 'Stress or pressure', description: 'Force per unit area' },
-  { id: 12, name: 'Shape', description: 'External contour of an object' },
-  { id: 13, name: 'Stability of object composition', description: 'Integrity of the system' },
-  { id: 14, name: 'Strength', description: 'Ability to resist force' },
-  { id: 15, name: 'Duration of action by moving object', description: 'Time of operation' },
-  { id: 16, name: 'Duration of action by stationary object', description: 'Service life' },
-  { id: 17, name: 'Temperature', description: 'Thermal condition' },
-  { id: 18, name: 'Illumination intensity', description: 'Light flux per unit area' },
-  { id: 19, name: 'Use of energy by moving object', description: 'Energy efficiency in motion' },
-  { id: 20, name: 'Use of energy by stationary object', description: 'Energy efficiency at rest' },
-  { id: 21, name: 'Power', description: 'Rate of energy use' },
-  { id: 22, name: 'Loss of energy', description: 'Waste of energy' },
-  { id: 23, name: 'Loss of substance', description: 'Waste of material' },
-  { id: 24, name: 'Loss of information', description: 'Loss of data' },
-  { id: 25, name: 'Loss of time', description: 'Time waste' },
-  { id: 26, name: 'Quantity of substance', description: 'Amount of material' },
-  { id: 27, name: 'Reliability', description: 'Ability to perform consistently' },
-  { id: 28, name: 'Measurement accuracy', description: 'Precision of measurement' },
-  { id: 29, name: 'Manufacturing precision', description: 'Accuracy in production' },
-  { id: 30, name: 'External harm affects object', description: 'Susceptibility to external factors' },
-  { id: 31, name: 'Object-generated harmful factors', description: 'Side effects produced' },
-  { id: 32, name: 'Ease of manufacture', description: 'Simplicity of production' },
-  { id: 33, name: 'Ease of operation', description: 'User-friendliness' },
-  { id: 34, name: 'Ease of repair', description: 'Maintainability' },
-  { id: 35, name: 'Adaptability', description: 'Versatility' },
-  { id: 36, name: 'Device complexity', description: 'System complexity' },
-  { id: 37, name: 'Difficulty of detecting', description: 'Measurement difficulty' },
-  { id: 38, name: 'Extent of automation', description: 'Level of automation' },
-  { id: 39, name: 'Productivity', description: 'Output per unit time' }
+  { id: 1, name: 'Weight of moving object', category: 'Physical', description: 'The mass of the object in motion' },
+  { id: 2, name: 'Weight of stationary object', category: 'Physical', description: 'The mass of the object at rest' },
+  { id: 3, name: 'Length of moving object', category: 'Geometric', description: 'Linear dimension of moving object' },
+  { id: 4, name: 'Length of stationary object', category: 'Geometric', description: 'Linear dimension of stationary object' },
+  { id: 5, name: 'Area of moving object', category: 'Geometric', description: 'Surface area of moving object' },
+  { id: 6, name: 'Area of stationary object', category: 'Geometric', description: 'Surface area of stationary object' },
+  { id: 7, name: 'Volume of moving object', category: 'Geometric', description: 'Cubic measure of moving object' },
+  { id: 8, name: 'Volume of stationary object', category: 'Geometric', description: 'Cubic measure of stationary object' },
+  { id: 9, name: 'Speed', category: 'Kinematic', description: 'Velocity of an object' },
+  { id: 10, name: 'Force', category: 'Physical', description: 'Interaction that changes motion' },
+  { id: 11, name: 'Stress or pressure', category: 'Physical', description: 'Force per unit area' },
+  { id: 12, name: 'Shape', category: 'Geometric', description: 'External contour of an object' },
+  { id: 13, name: 'Stability of object composition', category: 'Structural', description: 'Integrity of the system' },
+  { id: 14, name: 'Strength', category: 'Physical', description: 'Ability to resist force' },
+  { id: 15, name: 'Duration of action by moving object', category: 'Temporal', description: 'Time of operation' },
+  { id: 16, name: 'Duration of action by stationary object', category: 'Temporal', description: 'Service life' },
+  { id: 17, name: 'Temperature', category: 'Thermal', description: 'Thermal condition' },
+  { id: 18, name: 'Illumination intensity', category: 'Energy', description: 'Light flux per unit area' },
+  { id: 19, name: 'Use of energy by moving object', category: 'Energy', description: 'Energy efficiency in motion' },
+  { id: 20, name: 'Use of energy by stationary object', category: 'Energy', description: 'Energy efficiency at rest' },
+  { id: 21, name: 'Power', category: 'Energy', description: 'Rate of energy use' },
+  { id: 22, name: 'Loss of energy', category: 'Harmful', description: 'Waste of energy' },
+  { id: 23, name: 'Loss of substance', category: 'Harmful', description: 'Waste of material' },
+  { id: 24, name: 'Loss of information', category: 'Harmful', description: 'Loss of data' },
+  { id: 25, name: 'Loss of time', category: 'Harmful', description: 'Time waste' },
+  { id: 26, name: 'Quantity of substance', category: 'Physical', description: 'Amount of material' },
+  { id: 27, name: 'Reliability', category: 'Quality', description: 'Ability to perform consistently' },
+  { id: 28, name: 'Measurement accuracy', category: 'Quality', description: 'Precision of measurement' },
+  { id: 29, name: 'Manufacturing precision', category: 'Quality', description: 'Accuracy in production' },
+  { id: 30, name: 'External harm affects object', category: 'Harmful', description: 'Susceptibility to external factors' },
+  { id: 31, name: 'Object-generated harmful factors', category: 'Harmful', description: 'Side effects produced' },
+  { id: 32, name: 'Ease of manufacture', category: 'Convenience', description: 'Simplicity of production' },
+  { id: 33, name: 'Ease of operation', category: 'Convenience', description: 'User-friendliness' },
+  { id: 34, name: 'Ease of repair', category: 'Convenience', description: 'Maintainability' },
+  { id: 35, name: 'Adaptability', category: 'Convenience', description: 'Versatility' },
+  { id: 36, name: 'Device complexity', category: 'Structural', description: 'System complexity' },
+  { id: 37, name: 'Difficulty of detecting', category: 'Quality', description: 'Measurement difficulty' },
+  { id: 38, name: 'Extent of automation', category: 'Structural', description: 'Level of automation' },
+  { id: 39, name: 'Productivity', category: 'Quality', description: 'Output per unit time' }
 ];
 
 // Sample contradiction matrix entries (subset for demonstration)
-const contradictionMatrix = [
+const contradictionMatrixData = [
   // Weight of moving object (1) vs other parameters
   { improvingId: 1, degradingId: 2, principleIds: [2, 8, 15, 34] },
   { improvingId: 1, degradingId: 3, principleIds: [8, 15, 29, 34] },
@@ -121,7 +121,7 @@ const contradictionMatrix = [
 ];
 
 // Sample materials
-const materials = [
+const materialsData = [
   {
     name: 'Carbon Fiber Composite',
     category: 'Composites',
@@ -175,7 +175,7 @@ const materials = [
 ];
 
 // Sample patents
-const patents = [
+const patentsData = [
   {
     title: 'Lightweight High-Strength Composite Structure',
     abstract: 'A composite structure using carbon nanotubes for enhanced strength-to-weight ratio',
@@ -206,7 +206,7 @@ const patents = [
 ];
 
 // Sample cross-industry patterns
-const crossIndustryPatterns = [
+const crossIndustryPatternsData = [
   {
     sourceIndustry: 'Aerospace',
     targetIndustry: 'Automotive',
@@ -243,7 +243,7 @@ async function main() {
     await prisma.trizPrinciple.deleteMany();
     await prisma.engineeringParameter.deleteMany();
     await prisma.material.deleteMany();
-    await prisma.patent.deleteMany();
+    await prisma.patentExtended.deleteMany();
     await prisma.crossIndustryPattern.deleteMany();
 
     // Insert TRIZ Principles
@@ -264,19 +264,24 @@ async function main() {
 
     // Insert Contradiction Matrix entries
     console.log('🔄 Inserting contradiction matrix...');
-    for (const entry of contradictionMatrix) {
+    for (const entry of contradictionMatrixData) {
       await prisma.contradictionMatrix.create({
-        data: entry
+        data: {
+          improvingId: entry.improvingId,
+          degradingId: entry.degradingId,
+          principleIds: entry.principleIds
+        }
       });
     }
 
     // Insert Materials
     console.log('🧪 Inserting materials...');
-    for (const material of materials) {
+    for (const material of materialsData) {
       await prisma.material.create({
         data: {
-          ...material,
-          properties: JSON.stringify(material.properties),
+          name: material.name,
+          category: material.category,
+          properties: material.properties,
           applications: material.applications
         }
       });
@@ -284,31 +289,38 @@ async function main() {
 
     // Insert Patents
     console.log('📋 Inserting patents...');
-    for (const patent of patents) {
-      await prisma.patent.create({
+    for (const patent of patentsData) {
+      await prisma.patentExtended.create({
         data: patent
       });
     }
 
     // Insert Cross-Industry Patterns
     console.log('🔗 Inserting cross-industry patterns...');
-    for (const pattern of crossIndustryPatterns) {
+    for (const pattern of crossIndustryPatternsData) {
       await prisma.crossIndustryPattern.create({
-        data: pattern
+        data: {
+          sourceIndustry: pattern.sourceIndustry,
+          targetIndustry: pattern.targetIndustry,
+          problemType: 'innovation',
+          solutionPattern: pattern.description,
+          effectiveness: pattern.successRate,
+          examples: [pattern.pattern]
+        }
       });
     }
 
     // Insert Principle Examples
     console.log('💡 Inserting principle examples...');
     const examples = [
-      { principleId: 1, description: 'Modular furniture', industry: 'Furniture' },
-      { principleId: 1, description: 'Segmented computer programs', industry: 'Software' },
-      { principleId: 2, description: 'Noise cancellation headphones', industry: 'Electronics' },
-      { principleId: 3, description: 'Ergonomic tools', industry: 'Tools' },
-      { principleId: 5, description: 'Multi-core processors', industry: 'Computing' },
-      { principleId: 7, description: 'Telescoping antenna', industry: 'Communications' },
-      { principleId: 35, description: 'Phase change cooling', industry: 'Thermal Management' },
-      { principleId: 40, description: 'Carbon fiber composites', industry: 'Materials' }
+      { principleId: 1, title: 'Modular Furniture', description: 'Modular furniture that can be easily assembled and disassembled', industry: 'Furniture' },
+      { principleId: 1, title: 'Segmented Software', description: 'Segmented computer programs with modular architecture', industry: 'Software' },
+      { principleId: 2, title: 'Noise Cancellation', description: 'Noise cancellation headphones that remove unwanted sound', industry: 'Electronics' },
+      { principleId: 3, title: 'Ergonomic Design', description: 'Ergonomic tools adapted to user needs', industry: 'Tools' },
+      { principleId: 5, title: 'Parallel Processing', description: 'Multi-core processors for parallel computing', industry: 'Computing' },
+      { principleId: 7, title: 'Telescoping Design', description: 'Telescoping antenna that nests within itself', industry: 'Communications' },
+      { principleId: 35, title: 'Phase Change Materials', description: 'Phase change cooling for thermal management', industry: 'Thermal Management' },
+      { principleId: 40, title: 'Composite Materials', description: 'Carbon fiber composites for lightweight strength', industry: 'Materials' }
     ];
 
     for (const example of examples) {
@@ -322,10 +334,10 @@ async function main() {
     Summary:
     - ${trizPrinciples.length} TRIZ principles
     - ${engineeringParameters.length} engineering parameters
-    - ${contradictionMatrix.length} contradiction matrix entries
-    - ${materials.length} materials
-    - ${patents.length} patents
-    - ${crossIndustryPatterns.length} cross-industry patterns
+    - ${contradictionMatrixData.length} contradiction matrix entries
+    - ${materialsData.length} materials
+    - ${patentsData.length} patents
+    - ${crossIndustryPatternsData.length} cross-industry patterns
     - ${examples.length} principle examples
     `);
 

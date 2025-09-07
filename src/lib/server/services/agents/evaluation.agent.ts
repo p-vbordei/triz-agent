@@ -255,12 +255,12 @@ Provide a final ranking of solutions with clear justification and specific next 
     // Sort evaluations by overall score
     const ranked = evaluations
       .sort((a, b) => b.overall_score - a.overall_score)
-      .map((eval, index) => ({
+      .map((evaluation, index) => ({
         rank: index + 1,
-        solution_id: eval.solution_id,
-        concept: eval.concept,
-        score: eval.overall_score,
-        justification: this.generateJustification(eval)
+        solution_id: evaluation.solution_id,
+        concept: evaluation.concept,
+        score: evaluation.overall_score,
+        justification: this.generateJustification(evaluation)
       }));
     
     return ranked;

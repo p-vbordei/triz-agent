@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,57 +7,51 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// TRIZ Core Models
-
 model TrizPrinciple {
-  id          Int                    @id
-  name        String
-  description String                 @db.Text
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
-  
-  examples    PrincipleExample[]
-  solutions   Solution[]
-  combinations PrincipleCombination[] @relation("PrincipleIn")
+  id           Int                    @id
+  name         String
+  description  String
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
   combinesWith PrincipleCombination[] @relation("CombinesWith")
+  combinations PrincipleCombination[] @relation("PrincipleIn")
+  examples     PrincipleExample[]
+  solutions    Solution[]             @relation("SolutionToTrizPrinciple")
 }
 
 model PrincipleExample {
   id          String        @id @default(uuid())
   principleId Int
   title       String
-  description String        @db.Text
+  description String
   industry    String?
-  embedding   Json?         // Vector embedding stored as JSON
+  embedding   Json?
   metadata    Json?
   createdAt   DateTime      @default(now())
-  
   principle   TrizPrinciple @relation(fields: [principleId], references: [id])
-  
+
   @@index([principleId])
 }
 
 model PrincipleCombination {
-  id            String        @id @default(uuid())
-  principleId   Int
+  id             String        @id @default(uuid())
+  principleId    Int
   combinesWithId Int
-  description   String        @db.Text
-  effectiveness Float?
-  
-  principle     TrizPrinciple @relation("PrincipleIn", fields: [principleId], references: [id])
-  combinesWith  TrizPrinciple @relation("CombinesWith", fields: [combinesWithId], references: [id])
-  
+  description    String
+  effectiveness  Float?
+  combinesWith   TrizPrinciple @relation("CombinesWith", fields: [combinesWithId], references: [id])
+  principle      TrizPrinciple @relation("PrincipleIn", fields: [principleId], references: [id])
+
   @@unique([principleId, combinesWithId])
 }
 
 model EngineeringParameter {
-  id          Int          @id
+  id          Int             @id
   name        String
   category    String
-  description String       @db.Text
+  description String
   unit        String?
-  createdAt   DateTime     @default(now())
-  
+  createdAt   DateTime        @default(now())
   improving   Contradiction[] @relation("ImprovingParameter")
   worsening   Contradiction[] @relation("WorseningParameter")
 }
@@ -69,75 +60,69 @@ model Contradiction {
   id                   String               @id @default(uuid())
   improvingParameterId Int
   worseningParameterId Int
-  principles           Int[]                // Array of principle IDs
+  principles           Int[]
   createdAt            DateTime             @default(now())
-  
   improvingParameter   EngineeringParameter @relation("ImprovingParameter", fields: [improvingParameterId], references: [id])
   worseningParameter   EngineeringParameter @relation("WorseningParameter", fields: [worseningParameterId], references: [id])
-  
+
   @@unique([improvingParameterId, worseningParameterId])
   @@index([improvingParameterId])
   @@index([worseningParameterId])
 }
 
-// Problem Solving Models
-
 model Problem {
-  id              String           @id @default(uuid())
-  title           String
-  description     String           @db.Text
-  industry        String?
-  domain          String?
-  status          ProblemStatus    @default(DRAFT)
-  userId          String?
-  embedding       Json?            // Problem embedding for vector search
-  metadata        Json?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  
-  analyses        ProblemAnalysis[]
-  solutions       Solution[]
-  sessions        WorkflowSession[]
+  id          String            @id @default(uuid())
+  title       String
+  description String
+  industry    String?
+  domain      String?
+  status      ProblemStatus     @default(DRAFT)
+  userId      String?
+  embedding   Json?
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  analyses    ProblemAnalysis[]
+  solutions   Solution[]
+  sessions    WorkflowSession[]
 }
 
 model ProblemAnalysis {
-  id                String    @id @default(uuid())
-  problemId         String
-  functionAnalysis  Json      // Structured function analysis
-  contradictions    Json      // Identified contradictions
-  parameters        Int[]     // Relevant engineering parameters
-  constraints       Json?     // Technical constraints
-  requirements      Json?     // Requirements and priorities
-  agentMetadata     Json?     // Agent processing metadata
-  createdAt         DateTime  @default(now())
-  
-  problem           Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  
+  id               String   @id @default(uuid())
+  problemId        String
+  functionAnalysis Json
+  contradictions   Json
+  parameters       Int[]
+  constraints      Json?
+  requirements     Json?
+  agentMetadata    Json?
+  createdAt        DateTime @default(now())
+  problem          Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@index([problemId])
 }
 
 model Solution {
-  id                String        @id @default(uuid())
+  id                String          @id @default(uuid())
   problemId         String
   principleIds      Int[]
   title             String
-  description       String        @db.Text
-  implementation    Json?         // Detailed implementation steps
-  effectiveness     Float?        // Effectiveness score (0-1)
-  feasibility       Float?        // Feasibility score (0-1)
-  novelty           Float?        // Novelty score (0-1)
+  description       String
+  implementation    Json?
+  effectiveness     Float?
+  feasibility       Float?
+  novelty           Float?
   industry          String?
-  solutionEmbedding Json?         // Solution embedding for similarity search
-  sources           Json?         // References and sources
-  status            SolutionStatus @default(GENERATED)
-  agentMetadata     Json?         // Agent reasoning trace
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
-  
-  problem           Problem       @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  principles        TrizPrinciple[]
+  solutionEmbedding Json?
+  sources           Json?
+  status            SolutionStatus  @default(GENERATED)
+  agentMetadata     Json?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
   evaluations       Evaluation[]
-  
+  problem           Problem         @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  principles        TrizPrinciple[] @relation("SolutionToTrizPrinciple")
+
   @@index([problemId])
   @@index([status])
 }
@@ -145,50 +130,47 @@ model Solution {
 model Evaluation {
   id           String   @id @default(uuid())
   solutionId   String
-  criteriaType String   // technical, economic, environmental, etc.
-  score        Float    // 0-1 scale
-  reasoning    String   @db.Text
-  agentId      String?  // Which agent performed evaluation
+  criteriaType String
+  score        Float
+  reasoning    String
+  agentId      String?
   createdAt    DateTime @default(now())
-  
   solution     Solution @relation(fields: [solutionId], references: [id], onDelete: Cascade)
-  
+
   @@index([solutionId])
 }
 
-// Knowledge Base Models
-
 model Material {
-  id            String   @id @default(uuid())
-  name          String
-  category      String
-  properties    Json     // Mechanical, thermal, electrical properties
-  applications  String[] // Industry applications
-  processing    Json?    // Manufacturing methods
-  embedding     Json?    // Material embedding for similarity search
-  metadata      Json?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  
+  id           String   @id @default(uuid())
+  name         String
+  category     String
+  properties   Json
+  applications String[]
+  processing   Json?
+  embedding    Json?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
   @@index([category])
   @@index([name])
 }
 
 model Patent {
-  id              String   @id @default(uuid())
-  patentNumber    String   @unique
+  id              String    @id @default(uuid())
+  patentNumber    String    @unique
   title           String
-  abstract        String   @db.Text
-  claims          Json     // Patent claims
-  classification  String[] // IPC/CPC codes
+  abstract        String
+  claims          Json
+  classification  String[]
   inventors       String[]
   assignee        String?
   filingDate      DateTime
   publicationDate DateTime?
-  embedding       Json?    // Patent embedding for prior art search
+  embedding       Json?
   metadata        Json?
-  createdAt       DateTime @default(now())
-  
+  createdAt       DateTime  @default(now())
+
   @@index([patentNumber])
   @@index([classification])
 }
@@ -198,73 +180,96 @@ model CrossIndustryPattern {
   sourceIndustry  String
   targetIndustry  String
   problemType     String
-  solutionPattern String   @db.Text
+  solutionPattern String
   effectiveness   Float?
-  examples        Json[]   // Array of examples
-  embedding       Json?    // Pattern embedding
+  examples        Json[]
+  embedding       Json?
   createdAt       DateTime @default(now())
-  
+
   @@index([sourceIndustry])
   @@index([targetIndustry])
   @@index([problemType])
 }
-
-// Agent and Workflow Models
 
 model WorkflowSession {
   id           String         @id @default(uuid())
   problemId    String
   status       WorkflowStatus @default(IN_PROGRESS)
   currentStage String
-  context      Json           // Workflow context and state
-  results      Json           // Stage results
+  context      Json
+  results      Json
   startedAt    DateTime       @default(now())
   completedAt  DateTime?
-  
-  problem      Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
   agentLogs    AgentLog[]
-  
+  problem      Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@index([problemId])
   @@index([status])
 }
 
 model AgentLog {
-  id         String   @id @default(uuid())
+  id         String          @id @default(uuid())
   sessionId  String
-  agentType  String   // problem_analysis, contradiction, solution_search, etc.
-  stage      String   // Current workflow stage
+  agentType  String
+  stage      String
   input      Json
   output     Json
   confidence Float?
   tokens     Int?
   model      String?
-  duration   Int?     // Processing time in ms
+  duration   Int?
   error      String?
-  createdAt  DateTime @default(now())
-  
+  createdAt  DateTime        @default(now())
   session    WorkflowSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  
+
   @@index([sessionId])
   @@index([agentType])
   @@index([createdAt])
 }
 
-// Vector Search Support
-
 model VectorIndex {
-  id           String   @id @default(uuid())
-  collection   String   // materials, solutions, patents, etc.
-  documentId   String   // Reference to actual document
-  embedding    Json     // Vector embedding
-  metadata     Json?    // Additional searchable metadata
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  
+  id         String   @id @default(uuid())
+  collection String
+  documentId String
+  embedding  Json
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
   @@index([collection])
   @@index([documentId])
 }
 
-// Enums
+model ContradictionMatrix {
+  id           String   @id @default(uuid())
+  improvingId  Int
+  degradingId  Int
+  principleIds Int[]
+  createdAt    DateTime @default(now())
+
+  @@unique([improvingId, degradingId])
+  @@index([improvingId])
+  @@index([degradingId])
+}
+
+model InventorName {
+  id        String   @id @default(uuid())
+  name      String
+  patents   String[]
+  createdAt DateTime @default(now())
+}
+
+model PatentExtended {
+  id             String   @id @default(uuid())
+  title          String
+  abstract       String
+  inventorName   String
+  filingDate     DateTime
+  patentNumber   String
+  principles     Int[]
+  relevanceScore Float
+  createdAt      DateTime @default(now())
+}
 
 enum ProblemStatus {
   DRAFT

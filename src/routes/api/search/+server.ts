@@ -4,6 +4,37 @@ import { VectorDatabaseService } from '$lib/server/services/vector-database.serv
 
 const vectorService = new VectorDatabaseService();
 
+export const GET: RequestHandler = async ({ url }) => {
+  try {
+    const query = url.searchParams.get('q');
+    const collection = url.searchParams.get('collection') || 'principles';
+    const limit = parseInt(url.searchParams.get('limit') || '10');
+
+    if (!query) {
+      return json({
+        success: false,
+        error: 'Query parameter q is required'
+      }, { status: 400 });
+    }
+
+    const threshold = parseFloat(url.searchParams.get('threshold') || '0.3');
+    const results = await vectorService.search(query, collection, limit, threshold);
+
+    return json({
+      success: true,
+      data: results,
+      query,
+      collection
+    });
+  } catch (error) {
+    console.error('Error performing search:', error);
+    return json({
+      success: false,
+      error: 'Search failed'
+    }, { status: 500 });
+  }
+};
+
 export const POST: RequestHandler = async ({ request }) => {
   try {
     const { query, type, limit = 10 } = await request.json();

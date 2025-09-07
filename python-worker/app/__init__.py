@@ -1,0 +1,1 @@
+# FastAPI Knowledge Processor for TRIZ Agent System
