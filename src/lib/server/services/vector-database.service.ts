@@ -107,38 +107,97 @@ export class VectorDatabaseService {
     limit: number = 10,
     threshold: number = 0.7
   ): Promise<VectorSearchResult[]> {
-    const queryEmbedding = await this.generateEmbedding(query);
+    // Split compound queries into individual terms for better matching
+    const queries = this.tokenizeQuery(query);
+    const allResults = new Map<string, VectorSearchResult>();
     
-    // For PostgreSQL with pgvector, we would use:
-    // SELECT * FROM vector_index 
-    // WHERE collection = $1
-    // ORDER BY embedding <-> $2
-    // LIMIT $3
+    // Search for each term separately
+    for (const subQuery of queries) {
+      const queryEmbedding = await this.generateEmbedding(subQuery);
+      
+      // For PostgreSQL with pgvector, we would use:
+      // SELECT * FROM vector_index 
+      // WHERE collection = $1
+      // ORDER BY embedding <-> $2
+      // LIMIT $3
+      
+      // For now, using a simplified approach with Prisma
+      const documents = await this.prisma.vectorIndex.findMany({
+        where: { collection },
+        take: limit * 3 // Get more to filter by similarity
+      });
+      
+      // Calculate cosine similarity
+      const results = documents.map(doc => {
+        // Handle both string and direct array formats
+        let docEmbedding: number[];
+        if (typeof doc.embedding === 'string') {
+          try {
+            docEmbedding = JSON.parse(doc.embedding);
+          } catch {
+            // If parsing fails, assume it's already an array
+            docEmbedding = doc.embedding as any;
+          }
+        } else {
+          docEmbedding = doc.embedding as any;
+        }
+        
+        const similarity = this.cosineSimilarity(queryEmbedding, docEmbedding);
+        
+        // Handle metadata parsing similarly
+        let metadata = {};
+        if (doc.metadata) {
+          if (typeof doc.metadata === 'string') {
+            try {
+              metadata = JSON.parse(doc.metadata);
+            } catch {
+              metadata = doc.metadata;
+            }
+          } else {
+            metadata = doc.metadata;
+          }
+        }
+        
+        return {
+          id: doc.documentId,
+          score: similarity,
+          metadata
+        };
+      });
+      
+      // Merge results, keeping highest score for each document
+      results.forEach(result => {
+        const existing = allResults.get(result.id);
+        if (!existing || result.score > existing.score) {
+          allResults.set(result.id, result);
+        }
+      });
+    }
     
-    // For now, using a simplified approach with Prisma
+    // Convert map to array and apply threshold
+    const finalResults = Array.from(allResults.values());
+    
+    // Also search for the full query for exact matches
+    const fullQueryEmbedding = await this.generateEmbedding(query);
     const documents = await this.prisma.vectorIndex.findMany({
       where: { collection },
-      take: limit * 3 // Get more to filter by similarity
+      take: limit * 2
     });
     
-    // Calculate cosine similarity
-    const results = documents.map(doc => {
-      // Handle both string and direct array formats
+    documents.forEach(doc => {
       let docEmbedding: number[];
       if (typeof doc.embedding === 'string') {
         try {
           docEmbedding = JSON.parse(doc.embedding);
         } catch {
-          // If parsing fails, assume it's already an array
           docEmbedding = doc.embedding as any;
         }
       } else {
         docEmbedding = doc.embedding as any;
       }
       
-      const similarity = this.cosineSimilarity(queryEmbedding, docEmbedding);
+      const similarity = this.cosineSimilarity(fullQueryEmbedding, docEmbedding);
       
-      // Handle metadata parsing similarly
       let metadata = {};
       if (doc.metadata) {
         if (typeof doc.metadata === 'string') {
@@ -152,18 +211,49 @@ export class VectorDatabaseService {
         }
       }
       
-      return {
-        id: doc.documentId,
-        score: similarity,
-        metadata
-      };
+      const existing = allResults.get(doc.documentId);
+      // Boost score if both individual terms and full query match
+      const boostedScore = existing ? (existing.score + similarity) / 1.5 : similarity;
+      
+      if (!existing || boostedScore > existing.score) {
+        allResults.set(doc.documentId, {
+          id: doc.documentId,
+          score: boostedScore,
+          metadata
+        });
+      }
     });
     
     // Filter by threshold and sort by score
-    return results
+    return Array.from(allResults.values())
       .filter(r => r.score >= threshold)
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);
+  }
+  
+  /**
+   * Tokenize query into meaningful search terms
+   */
+  private tokenizeQuery(query: string): string[] {
+    const terms = new Set<string>();
+    
+    // Add the full query
+    terms.add(query);
+    
+    // Split by common delimiters and filter out small words
+    const words = query.toLowerCase()
+      .split(/[\s,\-_\/]+/)
+      .filter(word => word.length > 2);
+    
+    // Add individual words
+    words.forEach(word => terms.add(word));
+    
+    // Add word pairs for compound concepts
+    for (let i = 0; i < words.length - 1; i++) {
+      terms.add(`${words[i]} ${words[i + 1]}`);
+    }
+    
+    return Array.from(terms);
   }
 
   /**
@@ -190,11 +280,12 @@ export class VectorDatabaseService {
    * Search for TRIZ principles
    */
   async searchPrinciples(query: string, limit: number = 5): Promise<any[]> {
-    const results = await this.search(query, 'principles', limit);
+    // Use lower threshold for principles to be more inclusive
+    const results = await this.search(query, 'principles', limit * 2, 0.2);
     
     // Fetch full principle data
     const principles = await Promise.all(
-      results.map(async (result) => {
+      results.slice(0, limit).map(async (result) => {
         const principle = await this.prisma.trizPrinciple.findUnique({
           where: { id: parseInt(result.id) },
           include: {
@@ -222,10 +313,11 @@ export class VectorDatabaseService {
     problemDescription: string,
     limit: number = 10
   ): Promise<any[]> {
-    const results = await this.search(problemDescription, 'solutions', limit);
+    // Use lower threshold for solutions to be more inclusive
+    const results = await this.search(problemDescription, 'solutions', limit * 2, 0.2);
     
     const solutions = await Promise.all(
-      results.map(async (result) => {
+      results.slice(0, limit).map(async (result) => {
         const solution = await this.prisma.solution.findUnique({
           where: { id: result.id },
           include: {
