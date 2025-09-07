@@ -213,6 +213,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>TRIZ Agent Chat - Multi-Agent Problem Solving</title>
+</svelte:head>
+
 <div class="flex flex-col h-[calc(100vh-64px)]">
   <!-- Header -->
   <div class="bg-teal-dark/50 backdrop-blur-sm border-b border-soft-blue/20 px-6 py-4">

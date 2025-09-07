@@ -92,7 +92,7 @@ export abstract class BaseAgent {
     return null;
   }
 
-  protected async streamResponse(prompt: string): AsyncGenerator<string> {
+  protected async *streamResponse(prompt: string): AsyncGenerator<string> {
     const result = await this.model.generateContentStream(prompt);
     
     for await (const chunk of result.stream) {

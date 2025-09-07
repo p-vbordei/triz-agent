@@ -57,6 +57,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>TRIZ Search - Vector Search System</title>
+</svelte:head>
+
 <div class="space-y-6">
   <!-- Header -->
   <div>
