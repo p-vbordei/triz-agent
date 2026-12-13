@@ -14,6 +14,6 @@ python-dotenv==1.0.1
 ollama==0.4.6
 chromadb==0.5.23
 PyPDF2==3.0.1
-mammoth==1.8.0
+mammoth==1.11.0
 beautifulsoup4==4.12.3
 lxml==5.3.0
