@@ -10,7 +10,7 @@ psycopg2-binary==2.9.10
 sqlalchemy==2.0.36
 asyncpg==0.30.0
 redis==5.2.1
-python-dotenv==1.0.1
+python-dotenv==1.2.2
 ollama==0.4.6
 chromadb==0.5.23
 PyPDF2==3.0.1
